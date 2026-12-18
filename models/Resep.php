@@ -1,6 +1,6 @@
 <?php
 class Resep {
-    public $id, $judul, $gambar, $kategori, $estimasi, $tingkat, $porsi, $bahan, $langkah;
+    public $id, $judul, $deskripsi, $gambar, $kategori, $estimasi, $tingkat, $porsi, $bahan, $langkah;
 
     public static function getAll() {
         $jsonContent = file_get_contents(__DIR__ . '/../resep.json');
@@ -11,6 +11,7 @@ class Resep {
             $resep = new Resep();
             $resep->id = $data['id'];
             $resep->judul = $data['judul'];
+            $resep->deskripsi = $data['deskripsi'] ?? '';
             $resep->gambar = $data['gambar'];
             $resep->kategori = $data['kategori'];
             $resep->estimasi = $data['estimasi'];

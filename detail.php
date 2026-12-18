@@ -27,55 +27,56 @@ if (!$resepDipilih) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars($resepDipilih['judul']); ?> - ResepKu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
     <header>
-        <div class="logo">
-            <a href="index.php">
-                <img src="images/logo-resepku.png" alt="ResepKu" class="logo-img" style="height: 52px; width: auto; max-height: 52px;">
-            </a>
+        <div class="header-inner">
+            <div class="logo">
+                <a href="index.php">
+                    <img src="images/logo-resepku.png" alt="ResepKu" class="logo-img">
+                </a>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.php">← Kembali ke Beranda</a></li>
+                </ul>
+            </nav>
         </div>
-        <nav>
-            <ul>
-                <li><a href="index.php">← Kembali ke Beranda</a></li>
-            </ul>
-        </nav>
     </header>
 
     <main class="detail-main">
         <article class="detail-card">
-            
+
             <?php if (preg_match('/\.(jpg|jpeg|png|webp|gif|svg)$/i', $resepDipilih['gambar'])): ?>
                 <div class="detail-gambar-wrap">
                     <img src="<?php echo htmlspecialchars($resepDipilih['gambar']); ?>" alt="<?php echo htmlspecialchars($resepDipilih['judul']); ?>" class="detail-img">
-                    <span class="badge-kategori" style="position: absolute; top: 18px; left: 18px;"><?php echo htmlspecialchars($resepDipilih['kategori']); ?></span>
+                    <span class="badge-kategori"><?php echo htmlspecialchars($resepDipilih['kategori']); ?></span>
                 </div>
             <?php else: ?>
-                <div class="modal-emoji" style="font-size: 6rem; text-align: center; background: linear-gradient(135deg, #fff7ed, #fed7aa); padding: 2rem; border-radius: 18px; margin-bottom: 1.5rem;">
+                <div class="modal-emoji">
                     <?php echo $resepDipilih['gambar']; ?>
                 </div>
             <?php endif; ?>
 
             <h1 class="detail-title"><?php echo htmlspecialchars($resepDipilih['judul']); ?></h1>
-            <div class="detail-meta">
-                <span class="detail-meta-item">⏱️ <?php echo htmlspecialchars($resepDipilih['estimasi']); ?></span>
-                <span class="detail-meta-item">🎯 <?php echo htmlspecialchars($resepDipilih['tingkat']); ?></span>
-                <span class="detail-meta-item">🍽️ <?php echo htmlspecialchars($resepDipilih['porsi']); ?></span>
-            </div>
+            <p class="detail-deskripsi"><?php echo htmlspecialchars($resepDipilih['deskripsi'] ?? ''); ?></p>
 
-            <h3 class="detail-section-title">🥕 Bahan-bahan:</h3>
+            <h3 class="detail-section-title">🥕 Bahan-bahan</h3>
             <ul class="detail-ingredients">
                 <?php foreach ($resepDipilih['bahan'] as $b): ?>
                     <li><?php echo htmlspecialchars($b); ?></li>
                 <?php endforeach; ?>
             </ul>
 
-            <h3 class="detail-section-title">👨‍🍳 Cara Membuat:</h3>
+            <h3 class="detail-section-title">👨‍🍳 Cara Membuat</h3>
             <div class="detail-steps">
-                <?php 
-                    $langkahFormatted = str_replace('. ', ".<br><br>", htmlspecialchars($resepDipilih['langkah']));
+                <?php
+                    $langkahFormatted = preg_replace('/\.\s+(?=\d+\.)/', ".<br><br>", htmlspecialchars($resepDipilih['langkah']));
                     echo $langkahFormatted;
                 ?>
             </div>
@@ -84,11 +85,13 @@ if (!$resepDipilih) {
     </main>
 
     <footer>
-        <p>&copy; 2024 ResepKu. Dibuat untuk tugas Web Programming.</p>
-        <div class="footer-links">
-            <a href="#">Kebijakan Privasi</a>
-            <a href="#">Syarat & Ketentuan</a>
-            <a href="#">Kontak</a>
+        <div class="footer-inner">
+            <p>&copy; 2026 ResepKu. Project Web Programming.</p>
+            <div class="footer-links">
+                <a href="#">Kebijakan Privasi</a>
+                <a href="#">Syarat &amp; Ketentuan</a>
+                <a href="#">Kontak</a>
+            </div>
         </div>
     </footer>
 

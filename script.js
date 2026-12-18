@@ -16,6 +16,7 @@ const navbar = document.querySelector("#navbar");
 const searchForm = document.querySelector("#search-form");
 const searchInput = document.querySelector("#search-input");
 const resepContainer = document.querySelector("#resep-container");
+const resepCount = document.querySelector("#resep-count");
 
 // Modal
 const modalOverlay = document.querySelector("#modal-overlay");
@@ -64,6 +65,11 @@ function tampilkanError(pesan) {
 function renderResep(data) {
     resepContainer.innerHTML = "";
 
+    if (resepCount) {
+        const total = data ? data.length : 0;
+        resepCount.textContent = `${total} resep`;
+    }
+
     if (!data || data.length === 0) {
         resepContainer.innerHTML = `
             <p class="no-result">😔 Resep tidak ditemukan.<br>Coba kata kunci lain, misal: "telur", "tempe", "mie".</p>
@@ -74,7 +80,7 @@ function renderResep(data) {
     dataResepSekarang = data;
 
     data.forEach(function(resep) {
-        const bahanPreview = resep.bahan.slice(0, 3).join(", ");
+        const deskripsi = resep.deskripsi || "";
 
         const isImage = resep.gambar && /\.(jpg|jpeg|png|webp|gif|svg)$/i.test(resep.gambar);
         const mediaHtml = isImage
@@ -90,12 +96,7 @@ function renderResep(data) {
             ${mediaHtml}
             <div class="kartu-body">
                 <h3>${resep.judul}</h3>
-                <div class="kartu-meta">
-                    <span>⏱️ ${resep.estimasi}</span>
-                    <span>🎯 ${resep.tingkat}</span>
-                    <span>🍽️ ${resep.porsi}</span>
-                </div>
-                <p class="kartu-bahan">🥕 <strong>Bahan:</strong> ${bahanPreview}...</p>
+                <p class="kartu-bahan">${deskripsi}</p>
                 <a href="#" class="btn-detail" data-id="${resep.id}">Lihat Resep →</a>
             </div>
         `;
@@ -147,11 +148,12 @@ function cariResep(keyword) {
 
     const hasil = semuaResep.filter(function(resep) {
         const cocokJudul = regex.test(resep.judul);
+        const cocokDeskripsi = resep.deskripsi ? regex.test(resep.deskripsi) : false;
         const cocokBahan = resep.bahan.some(function(b) {
             return regex.test(b);
         });
         const cocokKategori = regex.test(resep.kategori);
-        return cocokJudul || cocokBahan || cocokKategori;
+        return cocokJudul || cocokDeskripsi || cocokBahan || cocokKategori;
     });
 
     renderResep(hasil);
@@ -161,6 +163,10 @@ function cariResep(keyword) {
 // 8. FUNGSI: FILTER KATEGORI
 // ============================================
 function filterKategori(kategori) {
+    if (kategori === "semua") {
+        renderResep(semuaResep);
+        return;
+    }
     const hasil = semuaResep.filter(function(resep) {
         return resep.kategori === kategori;
     });
@@ -189,7 +195,7 @@ function bukaModal(id) {
         modalGambar.innerHTML = `<div class="modal-emoji">${resep.gambar}</div>`;
     }
     modalJudul.textContent = resep.judul;
-    modalInfo.textContent = `⏱️ ${resep.estimasi} | 🎯 ${resep.tingkat} | 🍽️ ${resep.porsi}`;
+    modalInfo.textContent = resep.deskripsi || "";
 
     modalBahan.innerHTML = "";
     resep.bahan.forEach(function(b) {
@@ -198,7 +204,7 @@ function bukaModal(id) {
         modalBahan.appendChild(li);
     });
 
-    modalLangkah.innerHTML = resep.langkah.replace(/\. /g, ".<br>");
+    modalLangkah.innerHTML = resep.langkah.replace(/\.\s+(?=\d+\.)/g, ".<br><br>");
 
     modalOverlay.classList.add("active");
 }
@@ -236,6 +242,10 @@ searchForm.addEventListener("submit", function(e) {
     e.preventDefault();
     const keyword = searchInput.value.trim();
 
+    kategoriCards.forEach(function(c) {
+        c.classList.toggle("active", keyword === "" && c.dataset.kategori === "semua");
+    });
+
     if (keyword === "") {
         renderResep(semuaResep);
         return;
@@ -247,11 +257,15 @@ searchForm.addEventListener("submit", function(e) {
 // ============================================
 // 13. EVENT: KLIK KATEGORI
 // ============================================
-document.querySelectorAll(".kategori-card").forEach(function(card) {
+const kategoriCards = document.querySelectorAll(".kategori-card");
+kategoriCards.forEach(function(card) {
     card.addEventListener("click", function() {
+        kategoriCards.forEach(function(c) {
+            c.classList.remove("active");
+        });
+        this.classList.add("active");
         const kategori = this.dataset.kategori;
         filterKategori(kategori);
-        document.querySelector("#resep-populer").scrollIntoView({ behavior: "smooth" });
     });
 });
 

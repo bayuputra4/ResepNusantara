@@ -4,14 +4,21 @@
     <meta charset="UTF-8">
     <title>Tambah Resep - ResepKu</title>
     <style>
-        body { font-family: sans-serif; padding: 20px; }
+        body { font-family: 'Segoe UI', sans-serif; padding: 24px; background-color: #DDDCDB; color: #3C4044; }
+        h1 { color: #3C4044; }
+        form { background: #FFFFFF; padding: 24px; border-radius: 12px; border: 1px solid #EDBF9B; max-width: 640px; box-shadow: 0 4px 16px rgba(60, 64, 68, 0.08); }
         .form-group { margin-bottom: 15px; }
-        input, textarea { width: 100%; padding: 10px; margin-top: 5px; box-sizing: border-box; }
-        button { padding: 10px 20px; background: green; color: white; border: none; cursor: pointer; }
+        label { font-weight: 600; color: #3C4044; }
+        input, textarea { width: 100%; padding: 10px; margin-top: 6px; box-sizing: border-box; border: 1px solid #DDDCDB; border-radius: 8px; color: #3C4044; background: #F4F3F2; }
+        input:focus, textarea:focus { outline: none; border-color: #FD7B41; background: #FFFFFF; }
+        button { padding: 10px 22px; background: #FD7B41; color: #FFFFFF; font-weight: 700; border: none; border-radius: 8px; cursor: pointer; }
+        button:hover { background: #3C4044; }
+        a { color: #3C4044; font-weight: 600; text-decoration: none; }
+        a:hover { color: #FD7B41; }
         
         /* Style buat kotak error Laravel */
-        .alert-error { background: #fee2e2; color: #dc2626; padding: 15px; border-radius: 5px; margin-bottom: 20px; border: 1px solid #fca5a5; }
-        .alert-error ul { margin: 0; padding-left: 20px; }
+        .alert-error { background: #F7E4D4; color: #3C4044; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #FD7B41; max-width: 640px; box-sizing: border-box; }
+        .alert-error ul { margin: 8px 0 0; padding-left: 20px; }
     </style>
 </head>
 <body>
