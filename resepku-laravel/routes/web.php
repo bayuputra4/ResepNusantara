@@ -1,21 +1,15 @@
 <?php
 
+use App\Http\Controllers\ResepController;
+use App\Http\Controllers\RobotsController;
+use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', [ResepController::class, 'index']);
+Route::get('/robots.txt', RobotsController::class)->name('robots');
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
-use App\Http\Controllers\ResepController;
-
-Route::resource('resep', ResepController::class);
-
-use App\Http\Controllers\ApiResepController;
-
-Route::prefix('api')->group(function () {
-    Route::get('/resep', [ApiResepController::class, 'index']);
-    Route::post('/resep', [ApiResepController::class, 'store']);
-    Route::get('/resep/{id}', [ApiResepController::class, 'show']);
-    Route::put('/resep/{id}', [ApiResepController::class, 'update']);
-    Route::delete('/resep/{id}', [ApiResepController::class, 'destroy']);
-});
+Route::resource('resep', ResepController::class)->except(['show']);
+Route::get('/resep/{slug}', [ResepController::class, 'show'])
+    ->where('slug', '[a-z0-9-]+')
+    ->name('resep.show');
