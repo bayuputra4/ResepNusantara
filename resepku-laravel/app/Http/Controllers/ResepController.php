@@ -2,72 +2,97 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Resep;
+use App\Services\ResepImageStorage;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use App\Models\Resep; // Panggil Model Resep
 
 class ResepController extends Controller
 {
-    // 1. READ (Menampilkan semua data)
-    public function index()
+    public function __construct(private ResepImageStorage $images) {}
+
+    public function index(): View
     {
-        $reseps = Resep::all();
+        $reseps = Resep::query()->latest()->get();
+
         return view('resep.index', compact('reseps'));
     }
 
-    // 2. FORM CREATE (Menampilkan halaman form tambah data)
-    public function create()
+    public function create(): View
     {
         return view('resep.create');
     }
 
-    // 3. CREATE (Menyimpan data baru ke database)
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
-        // Validasi input (Sesuai materi Week 10)
-        $request->validate([
-            'judul' => 'required|max:100',
-            'kategori' => 'required',
-            'bahan' => 'required',
-            'langkah' => 'required',
+        $validated = $request->validate([
+            'judul' => ['required', 'string', 'max:100'],
+            'kategori' => ['required', 'string', 'max:100'],
+            'bahan' => ['required', 'string'],
+            'langkah' => ['required', 'string'],
+            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
-        // Simpan ke database
-        Resep::create($request->all());
+        $validated['image'] = $this->images->store($request->file('image'));
+        Resep::create($validated);
 
-        // Redirect kembali ke halaman index dengan pesan sukses
-        return redirect()->route('resep.index')->with('success', 'Resep berhasil ditambahkan!');
+        return redirect()->route('resep.index')->with('success', 'Resep berhasil ditambahkan.');
     }
 
-    // 4. FORM EDIT (Menampilkan form edit berdasarkan ID)
-    public function edit($id)
+    public function show(string $slug): View
+    {
+        $resep = Resep::query()->where('slug', $slug)->first();
+
+        if ($resep === null && ctype_digit($slug)) {
+            $resep = Resep::find($slug);
+        }
+
+        abort_if($resep === null, 404);
+
+        return view('resep.show', compact('resep'));
+    }
+
+    public function edit(int $id): View
     {
         $resep = Resep::findOrFail($id);
+
         return view('resep.edit', compact('resep'));
     }
 
-    // 5. UPDATE (Menyimpan perubahan data ke database)
-    public function update(Request $request, $id)
+    public function update(Request $request, int $id): RedirectResponse
     {
-        // Validasi input
-        $request->validate([
-            'judul' => 'required|max:100',
-            'kategori' => 'required',
-            'bahan' => 'required',
-            'langkah' => 'required',
+        $validated = $request->validate([
+            'judul' => ['required', 'string', 'max:100'],
+            'kategori' => ['required', 'string', 'max:100'],
+            'bahan' => ['required', 'string'],
+            'langkah' => ['required', 'string'],
+            'image' => ['sometimes', 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
         $resep = Resep::findOrFail($id);
-        $resep->update($request->all());
+        $oldImage = $resep->image;
 
-        return redirect()->route('resep.index')->with('success', 'Resep berhasil diupdate!');
+        if ($request->hasFile('image')) {
+            $validated['image'] = $this->images->store($request->file('image'));
+        }
+
+        $resep->update($validated);
+
+        if ($request->hasFile('image')) {
+            $this->images->delete($oldImage);
+        }
+
+        return redirect()->route('resep.index')->with('success', 'Resep berhasil diperbarui.');
     }
 
-    // 6. DELETE (Menghapus data)
-    public function destroy($id)
+    public function destroy(int $id): RedirectResponse
     {
         $resep = Resep::findOrFail($id);
+        $image = $resep->image;
         $resep->delete();
+        $this->images->delete($image);
 
-        return redirect()->route('resep.index')->with('success', 'Resep berhasil dihapus!');
+        return redirect()->route('resep.index')->with('success', 'Resep berhasil dihapus.');
     }
 }

@@ -2,82 +2,101 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Resep;
+use App\Services\ResepImageStorage;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class ApiResepController extends Controller
 {
-    // 1. GET API (Menampilkan semua data dalam bentuk JSON - Status 200)
-    public function index()
+    public function __construct(private ResepImageStorage $images) {}
+
+    public function index(): JsonResponse
     {
-        $reseps = Resep::all();
         return response()->json([
             'status' => 'success',
-            'data' => $reseps
-        ], 200); 
+            'data' => Resep::query()->latest()->get(),
+        ]);
     }
 
-    // 2. POST API (Menyimpan data baru - Status 201 Created)
-    public function store(Request $request)
+    public function store(Request $request): JsonResponse
     {
-        // Validasi (Status 422 jika gagal)
-        $request->validate([
-            'judul' => 'required|max:100',
-            'kategori' => 'required',
-            'bahan' => 'required',
-            'langkah' => 'required',
+        $validated = $request->validate([
+            'judul' => ['required', 'string', 'max:100'],
+            'kategori' => ['required', 'string', 'max:100'],
+            'bahan' => ['required', 'string'],
+            'langkah' => ['required', 'string'],
+            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
-        $resep = Resep::create($request->all());
+        $validated['image'] = $this->images->store($request->file('image'));
+        $resep = Resep::create($validated);
+
         return response()->json([
             'status' => 'success',
             'message' => 'Resep berhasil ditambahkan',
-            'data' => $resep
+            'data' => $resep,
         ], 201);
     }
 
-    // 3. GET DETAIL API (Menampilkan 1 data - Status 200 / 404)
-    public function show($id)
+    public function show(int $id): JsonResponse
     {
         $resep = Resep::find($id);
-        
-        if (!$resep) {
+
+        if ($resep === null) {
             return response()->json(['message' => 'Resep tidak ditemukan'], 404);
         }
 
         return response()->json(['status' => 'success', 'data' => $resep], 200);
     }
 
-    // 4. UPDATE API (Mengubah data - Status 200)
-    public function update(Request $request, $id)
+    public function update(Request $request, int $id): JsonResponse
     {
         $resep = Resep::find($id);
-        
-        if (!$resep) {
+
+        if ($resep === null) {
             return response()->json(['message' => 'Resep tidak ditemukan'], 404);
         }
 
-        $request->validate([
-            'judul' => 'required|max:100',
-            'kategori' => 'required',
-            'bahan' => 'required',
-            'langkah' => 'required',
+        $validated = $request->validate([
+            'judul' => ['required', 'string', 'max:100'],
+            'kategori' => ['required', 'string', 'max:100'],
+            'bahan' => ['required', 'string'],
+            'langkah' => ['required', 'string'],
+            'image' => ['sometimes', 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
-        $resep->update($request->all());
-        return response()->json(['status' => 'success', 'message' => 'Resep diupdate', 'data' => $resep], 200);
+        $oldImage = $resep->image;
+
+        if ($request->hasFile('image')) {
+            $validated['image'] = $this->images->store($request->file('image'));
+        }
+
+        $resep->update($validated);
+
+        if ($request->hasFile('image')) {
+            $this->images->delete($oldImage);
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Resep berhasil diperbarui.',
+            'data' => $resep->refresh(),
+        ]);
     }
 
-    // 5. DELETE API (Menghapus data - Status 200)
-    public function destroy($id)
+    public function destroy(int $id): JsonResponse
     {
         $resep = Resep::find($id);
-        
-        if (!$resep) {
+
+        if ($resep === null) {
             return response()->json(['message' => 'Resep tidak ditemukan'], 404);
         }
 
+        $image = $resep->image;
         $resep->delete();
-        return response()->json(['status' => 'success', 'message' => 'Resep dihapus'], 200);
+        $this->images->delete($image);
+
+        return response()->json(['status' => 'success', 'message' => 'Resep berhasil dihapus.']);
     }
 }

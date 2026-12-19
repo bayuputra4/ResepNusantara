@@ -2,41 +2,76 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Edit Resep - ResepKu</title>
-    <style>
-        body { font-family: 'Segoe UI', sans-serif; padding: 24px; background-color: #DDDCDB; color: #3C4044; }
-        h1 { color: #3C4044; }
-        form { background: #FFFFFF; padding: 24px; border-radius: 12px; border: 1px solid #EDBF9B; max-width: 640px; box-shadow: 0 4px 16px rgba(60, 64, 68, 0.08); }
-        label { font-weight: 600; color: #3C4044; display: block; margin-bottom: 4px; }
-        input, textarea { width: 100%; padding: 10px; margin-bottom: 14px; box-sizing: border-box; border: 1px solid #DDDCDB; border-radius: 8px; color: #3C4044; background: #F4F3F2; }
-        input:focus, textarea:focus { outline: none; border-color: #FD7B41; background: #FFFFFF; }
-        button { padding: 10px 22px; background: #FD7B41; color: #FFFFFF; font-weight: 700; border: none; border-radius: 8px; cursor: pointer; }
-        button:hover { background: #3C4044; }
-        a { color: #3C4044; font-weight: 600; text-decoration: none; margin-left: 12px; }
-        a:hover { color: #FD7B41; }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Perbarui informasi resep {{ $resep->judul }} di ResepKu.">
+    <meta name="robots" content="noindex,follow">
+    <link rel="canonical" href="{{ route('resep.show', $resep->slug) }}">
+    <title>Edit {{ $resep->judul }} | ResepKu</title>
+    <link rel="stylesheet" href="{{ asset('css/resep.css') }}">
 </head>
 <body>
-    <h1>Edit Resep: {{ $resep->judul }}</h1>
-    
-    <form action="{{ route('resep.update', $resep->id) }}" method="POST">
-        @csrf
-        @method('PUT') <!-- Wajib di Laravel untuk proses Update -->
-        
-        <label>Judul Resep:</label>
-        <input type="text" name="judul" value="{{ $resep->judul }}" required>
-        
-        <label>Kategori:</label>
-        <input type="text" name="kategori" value="{{ $resep->kategori }}" required>
-        
-        <label>Bahan-bahan:</label>
-        <textarea name="bahan" rows="4" required>{{ $resep->bahan }}</textarea>
-        
-        <label>Langkah Pembuatan:</label>
-        <textarea name="langkah" rows="4" required>{{ $resep->langkah }}</textarea>
-        
-        <button type="submit">Update Resep</button>
-        <a href="{{ route('resep.index') }}">Batal</a>
-    </form>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Navigasi utama">
+            <a class="brand" href="{{ route('resep.index') }}">ResepKu</a>
+            <a href="{{ route('resep.show', $resep->slug) }}">Kembali ke resep</a>
+        </nav>
+    </header>
+
+    <main class="page-shell">
+        <section aria-labelledby="edit-title">
+            <h1 id="edit-title">Edit resep: {{ $resep->judul }}</h1>
+
+            @if ($errors->any())
+                <div class="alert alert-error" role="alert">
+                    <strong>Periksa kembali data resep:</strong>
+                    <ul>
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <form class="form-card recipe-form" action="{{ route('resep.update', $resep->id) }}" method="POST" enctype="multipart/form-data">
+                @csrf
+                @method('PUT')
+                <div class="field">
+                    <label for="judul">Judul resep</label>
+                    <input id="judul" type="text" name="judul" value="{{ old('judul', $resep->judul) }}" maxlength="100" required>
+                </div>
+                <div class="field">
+                    <label for="kategori">Kategori</label>
+                    <input id="kategori" type="text" name="kategori" value="{{ old('kategori', $resep->kategori) }}" maxlength="100" required>
+                </div>
+                <div class="field full">
+                    <label for="bahan">Bahan-bahan</label>
+                    <textarea id="bahan" name="bahan" required>{{ old('bahan', $resep->bahan) }}</textarea>
+                </div>
+                <div class="field full">
+                    <label for="langkah">Langkah memasak</label>
+                    <textarea id="langkah" name="langkah" required>{{ old('langkah', $resep->langkah) }}</textarea>
+                </div>
+                @if ($resep->image_url)
+                    <div class="field full">
+                        <span class="muted">Foto saat ini</span>
+                        <img src="{{ $resep->image_url }}" alt="Foto {{ $resep->judul }}" width="640" height="360" loading="lazy" decoding="async">
+                    </div>
+                @endif
+                <div class="field full">
+                    <label for="image">Ganti foto resep (opsional)</label>
+                    <input id="image" type="file" name="image" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+                    <small>JPG, PNG, atau WebP; ukuran maksimal 2 MB.</small>
+                </div>
+                <div class="form-actions">
+                    <button class="primary" type="submit">Simpan perubahan</button>
+                    <a class="button" href="{{ route('resep.show', $resep->slug) }}">Batal</a>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p>ResepKu — resep rumahan Nusantara.</p>
+    </footer>
 </body>
 </html>
