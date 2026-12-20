@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Resep;
 use App\Models\User;
 use App\Services\JwtTokenService;
+use Database\Seeders\RecipeCatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -13,6 +14,54 @@ use Tests\TestCase;
 class RecipeFeaturesTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_php_recipe_catalog_is_seeded_into_laravel_with_its_photos(): void
+    {
+        Storage::fake('public');
+        $catalog = json_decode(
+            file_get_contents(database_path('seeders/data/resep.json')),
+            true,
+            flags: JSON_THROW_ON_ERROR
+        );
+
+        $this->seed(RecipeCatalogSeeder::class);
+
+        $this->assertSame(count($catalog['resep']), Resep::query()->count());
+
+        $resep = Resep::query()->where('judul', 'Nasi Goreng Kampung')->firstOrFail();
+        $this->assertSame('15 Menit', $resep->estimasi);
+        $this->assertSame('1 piring', $resep->porsi);
+        $this->assertStringContainsString('1 butir telur', $resep->bahan);
+        Storage::disk('public')->assertExists($resep->image);
+
+        $this->get('/resep')
+            ->assertOk()
+            ->assertSee('Masak apa hari ini?')
+            ->assertSee('Nasi Goreng Kampung')
+            ->assertSee('Sarapan');
+
+        $this->get('/resep/nasi-goreng-kampung')
+            ->assertOk()
+            ->assertSee('Nasi Goreng Kampung')
+            ->assertSee('Cara membuat')
+            ->assertSee('Panaskan minyak');
+
+        Resep::query()->where('judul', 'Nasi Goreng Kampung')->update([
+            'slug' => null,
+            'deskripsi' => null,
+            'estimasi' => null,
+            'tingkat' => null,
+            'porsi' => null,
+            'image' => null,
+        ]);
+
+        $this->seed(RecipeCatalogSeeder::class);
+        $resep->refresh();
+        $this->assertSame('nasi-goreng-kampung', $resep->slug);
+        $this->assertSame('15 Menit', $resep->estimasi);
+        Storage::disk('public')->assertExists($resep->image);
+        $this->assertSame(count($catalog['resep']), Resep::query()->count());
+    }
 
     public function test_recipe_upload_persists_an_image_path_and_unique_slug(): void
     {
@@ -54,6 +103,10 @@ class RecipeFeaturesTest extends TestCase
         $payload = [
             'judul' => 'Orek Tempe',
             'kategori' => 'Makan Siang',
+            'deskripsi' => 'Lauk rumahan manis gurih.',
+            'estimasi' => '15 menit',
+            'tingkat' => 'Mudah',
+            'porsi' => '3 porsi',
             'bahan' => 'Tempe, kecap',
             'langkah' => 'Tumis hingga matang.',
         ];
@@ -64,6 +117,8 @@ class RecipeFeaturesTest extends TestCase
 
         $recipeId = $created->json('data.id');
         $oldPath = $created->json('data.image');
+        $this->assertSame('15 menit', $created->json('data.estimasi'));
+        $this->assertSame('3 porsi', $created->json('data.porsi'));
         Storage::disk('public')->assertExists($oldPath);
 
         $updated = $this->withToken($token)->post('/api/programs/'.$recipeId, array_merge($payload, [
@@ -120,6 +175,10 @@ class RecipeFeaturesTest extends TestCase
         $response = $this->post('/resep', [
             'judul' => 'Pisang Goreng',
             'kategori' => 'Camilan',
+            'deskripsi' => 'Pisang goreng renyah untuk camilan.',
+            'estimasi' => '15 menit',
+            'tingkat' => 'Mudah',
+            'porsi' => '3 porsi',
             'bahan' => 'Pisang dan tepung',
             'langkah' => 'Goreng hingga keemasan.',
             'image' => $this->fakePng('pisang.png'),
@@ -129,6 +188,8 @@ class RecipeFeaturesTest extends TestCase
 
         $resep = Resep::query()->where('judul', 'Pisang Goreng')->firstOrFail();
         $this->assertSame('pisang-goreng', $resep->slug);
+        $this->assertSame('15 menit', $resep->estimasi);
+        $this->assertSame('3 porsi', $resep->porsi);
         Storage::disk('public')->assertExists($resep->image);
     }
 

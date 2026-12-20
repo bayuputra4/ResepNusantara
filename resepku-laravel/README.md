@@ -59,7 +59,7 @@ The Laravel framework is open-sourced software licensed under the [MIT license](
 
 ## ResepKu API (JWT)
 
-Run migrations and seed the local test account with `php artisan migrate --seed`. For local testing, the seeder creates `test@example.com` with password `password`; do not use these credentials in production.
+Run `php artisan migrate --seed` to prepare the database, create the local test account, and import the 16 recipes and photos from the PHP website. The Laravel copy is stored in `database/seeders/data/resep.json` and `public/images`; the original PHP website remains unchanged. For local testing, the seeder creates `test@example.com` with password `password`; do not use these credentials in production.
 
 1. Send `POST /api/login` with JSON containing `email` and `password`.
 2. Copy the returned `access_token`.

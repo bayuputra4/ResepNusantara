@@ -14,7 +14,7 @@ class ResepController extends Controller
 
     public function index(): View
     {
-        $reseps = Resep::query()->latest()->get();
+        $reseps = Resep::query()->orderBy('id')->get();
 
         return view('resep.index', compact('reseps'));
     }
@@ -29,6 +29,10 @@ class ResepController extends Controller
         $validated = $request->validate([
             'judul' => ['required', 'string', 'max:100'],
             'kategori' => ['required', 'string', 'max:100'],
+            'deskripsi' => ['nullable', 'string', 'max:1000'],
+            'estimasi' => ['nullable', 'string', 'max:50'],
+            'tingkat' => ['nullable', 'string', 'max:50'],
+            'porsi' => ['nullable', 'string', 'max:100'],
             'bahan' => ['required', 'string'],
             'langkah' => ['required', 'string'],
             'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
@@ -65,6 +69,10 @@ class ResepController extends Controller
         $validated = $request->validate([
             'judul' => ['required', 'string', 'max:100'],
             'kategori' => ['required', 'string', 'max:100'],
+            'deskripsi' => ['sometimes', 'nullable', 'string', 'max:1000'],
+            'estimasi' => ['sometimes', 'nullable', 'string', 'max:50'],
+            'tingkat' => ['sometimes', 'nullable', 'string', 'max:50'],
+            'porsi' => ['sometimes', 'nullable', 'string', 'max:100'],
             'bahan' => ['required', 'string'],
             'langkah' => ['required', 'string'],
             'image' => ['sometimes', 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],

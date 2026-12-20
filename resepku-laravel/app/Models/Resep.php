@@ -8,7 +8,17 @@ use Illuminate\Support\Str;
 
 class Resep extends Model
 {
-    protected $fillable = ['judul', 'kategori', 'bahan', 'langkah', 'image'];
+    protected $fillable = [
+        'judul',
+        'kategori',
+        'deskripsi',
+        'estimasi',
+        'tingkat',
+        'porsi',
+        'bahan',
+        'langkah',
+        'image',
+    ];
 
     protected $appends = ['image_url'];
 
